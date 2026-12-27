@@ -1,0 +1,24 @@
+name: Curator
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+  push:
+    paths: ['run.txt']
+    branches: [main]
+permissions:
+  contents: write
+concurrency: hackertube-curator
+jobs:
+  curate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL https://raw.githubusercontent.com/chupaniko/obsidian/main/english.md -o "$RUNNER_TEMP/english.md"
+          wc -c "$RUNNER_TEMP/english.md"
+          pip install -q yt-dlp
+          yt-dlp --simulate --no-playlist --print title --retries 0 --extractor-retries 0 https://www.youtube.com/shorts/zj1a8t09R9Y
